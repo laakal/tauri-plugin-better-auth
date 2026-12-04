@@ -4385,7 +4385,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-better-auth"
-version = "0.2.0-alpha.7"
+version = "0.2.0-alpha.8"
 dependencies = [
  "android-native-keyring-store",
  "apple-native-keyring-store",
