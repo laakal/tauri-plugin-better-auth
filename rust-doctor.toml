@@ -29,6 +29,8 @@ security = "error"
 #   zbus_names, zvariant, zvariant_derive (unmaintained: merged into zbus 6):
 #     keyring's Secret Service store, via secret-service 5 on zbus 5. Cleared by
 #     `cargo update` once secret-service moves to zbus 6.
+#   chrono (RUSTSEC-2026-0543, unmaintained): Tauri's build-time tauri-utils,
+#     via serde_with.
 # Rust Doctor 0.8.0 has no per-advisory ignore, so these keep appearing.
 # It also reports tauri 3.0.0-alpha.5 under RUSTSEC-2022-0088 and 0091 (Tauri 1,
 # patched in 1.0.6 / 1.1.2): its version matching does not count a prerelease

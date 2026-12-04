@@ -3,8 +3,19 @@
 All notable changes to the npm package and the crate, which share a version.
 Wire protocol versions are tracked in [PROTOCOL.md](PROTOCOL.md).
 
-## Unreleased
+## 0.2.0-alpha.8 (unreleased, npm tag `next`)
 
+Brings the `0.1.8` changes to the Tauri 3 line. Protocol v1, unchanged.
+
+- **`openApp()` parses its target.** It used a prefix match, so a URL with
+  userinfo such as `http://127.0.0.1:80@evil.example/` passed for loopback. It
+  now accepts only the app's scheme or a literal loopback host, with no
+  userinfo.
+- **Startup warning when `authorizeOrigins` is unset.** Without it, every
+  origin in `trustedOrigins` may call `/tauri/authorize`. With `handoffPage`,
+  `authorizeOrigins: []` allows only the built-in page.
+- **The cached profile file is private.** On Unix it is created with mode
+  `0600` instead of the umask default.
 - **The app's rustls provider is used when it installed one.** HTTPS calls
   use the process default provider (for example aws-lc-rs, for post-quantum
   key exchange) and fall back to `ring` only when the app chose none. rustls
@@ -15,6 +26,15 @@ Wire protocol versions are tracked in [PROTOCOL.md](PROTOCOL.md).
   `url` 2.5.9 (RUSTSEC-2026-0592). The `url` stack overflow is in
   `Url::origin()` on `blob:` URLs; the bridge refuses non-HTTP(S) URLs before
   that call, so it was not reachable.
+- Dependencies: the crate moves to `android-native-keyring-store` 2. Its storage
+  format is unchanged (AES-GCM in the same `keyring-default` store), so
+  sessions saved by earlier versions on Android are read as before.
+- Tauri 3 alpha.6: the lockfile and the example move to `tauri` and
+  `tauri-runtime-wry` 3.0.0-alpha.6 (CLI alpha.6). The crate still accepts
+  3.0.0-alpha.5+.
+- Tested with Better Auth 1.7.4, 1.7.29 and 1.8.0-beta.12, and Rust 1.100.
+  Development: Better Auth 1.7.29, tsdown 0.23.8, Vitest 5.1.2, oxlint 1.96,
+  oxfmt 0.81.
 
 ## 0.2.0-alpha.7 (2026-11-20, npm tag `next`)
 

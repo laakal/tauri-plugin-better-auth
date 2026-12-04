@@ -261,6 +261,28 @@ function callbackTarget(
 }
 
 /**
+ * Whether `raw` targets the app: its custom scheme, or a literal loopback
+ * address. Parsed rather than prefix-matched, so userinfo such as
+ * `http://127.0.0.1:80@evil.example/` cannot pass for loopback.
+ */
+function isAppCallbackUrl(raw: string, scheme: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return false;
+  }
+  if (url.username !== '' || url.password !== '') return false;
+  if (url.protocol === `${scheme}:`) return raw.startsWith(`${scheme}://`);
+  if (url.protocol !== 'http:' || url.port === '') return false;
+  // The literal prefix also rejects encodings such as `http://2130706433:…`.
+  return (
+    (url.hostname === '127.0.0.1' && raw.startsWith('http://127.0.0.1:')) ||
+    (url.hostname === '[::1]' && raw.startsWith('http://[::1]:'))
+  );
+}
+
+/**
  * Better Auth client plugin for the web page that hands a sign-in to a Tauri
  * app. Add it to the auth client used by that page.
  *
@@ -364,11 +386,7 @@ export const tauriProxyClient = (options: TauriProxyClientOptions) => {
 
         openApp(url) {
           if (typeof window === 'undefined') return;
-          const allowed =
-            url.startsWith(`${opts.scheme}://`) ||
-            url.startsWith('http://127.0.0.1:') ||
-            url.startsWith('http://[::1]:');
-          if (!allowed) {
+          if (!isAppCallbackUrl(url, opts.scheme)) {
             throw new Error(
               'openApp only navigates to the app callback returned by handoff() or cancelLink().',
             );

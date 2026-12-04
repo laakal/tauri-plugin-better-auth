@@ -223,7 +223,7 @@ Turn it on in the server plugin:
 ```ts
 tauri({
   clientID: 'com.example.app',
-  authorizeOrigins: ['https://example.com'], // optional with the built-in page
+  authorizeOrigins: ['https://example.com'], // extra origins; [] allows only the built-in page
   handoffPage: {
     appName: 'Example', // "Continue to Example"
     scheme: 'com.example.app', // the app's deep-link scheme
@@ -704,7 +704,7 @@ the whole callback link.
 | ------------------ | ------------------------- | -------------------------------------------------------------------------------------- |
 | `clientID`         | `"tauri"`                 | Must match the app and the hand-off page                                               |
 | `codeExpiresIn`    | `300`                     | Seconds, 30–3600                                                                       |
-| `authorizeOrigins` | none                      | Origins allowed to call `/tauri/authorize`. Strongly recommended.                      |
+| `authorizeOrigins` | none                      | Origins allowed to call `/tauri/authorize`. Unset: every trusted origin (warns).       |
 | `rateLimit`        | `{ window: 60, max: 10 }` | Per IP for both endpoints, or `false`. Enforced when Better Auth's rate limiter is on. |
 | `handoffPage`      | none                      | Serves the built-in hand-off page at `GET /tauri/handoff` (see below).                 |
 

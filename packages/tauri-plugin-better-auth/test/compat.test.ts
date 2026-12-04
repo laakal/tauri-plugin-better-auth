@@ -96,6 +96,7 @@ describe('better-auth/minimal', () => {
   function minimalAuth(
     withBearer: boolean,
     log?: (level: string, message: string) => void,
+    authorizeOrigins?: string[],
   ) {
     return betterAuth({
       baseURL: 'http://localhost:3000',
@@ -112,7 +113,7 @@ describe('better-auth/minimal', () => {
         : undefined,
       plugins: [
         ...(withBearer ? [bearer()] : []),
-        tauri({ clientID: CLIENT_ID }),
+        tauri({ clientID: CLIENT_ID, authorizeOrigins }),
       ],
     });
   }
@@ -182,6 +183,26 @@ describe('better-auth/minimal', () => {
     expect(log).not.toHaveBeenCalledWith(
       'warn',
       expect.stringContaining('bearer() plugin is not registered'),
+    );
+  });
+
+  it('warns at startup when authorizeOrigins is unset', async () => {
+    const log = vi.fn();
+    const auth = minimalAuth(true, log);
+    await auth.$context;
+    expect(log).toHaveBeenCalledWith(
+      'warn',
+      expect.stringContaining('authorizeOrigins is not set'),
+    );
+  });
+
+  it('does not warn when authorizeOrigins is set', async () => {
+    const log = vi.fn();
+    const auth = minimalAuth(true, log, ['https://www.example.com']);
+    await auth.$context;
+    expect(log).not.toHaveBeenCalledWith(
+      'warn',
+      expect.stringContaining('authorizeOrigins is not set'),
     );
   });
 });
