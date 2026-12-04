@@ -765,6 +765,12 @@ is for your own Rust HTTP calls; never send it to the webview.
 **Features:** `keyring` is on by default and provides the OS credential store.
 Disable it and pass your own `store()` to avoid the dependency.
 
+**TLS:** the plugin uses the rustls crypto provider your app installed as the
+process default, and `ring` when there is none (it builds without a C
+toolchain). For post-quantum key exchange, install aws-lc-rs first thing in
+`main`, before `tauri::Builder`:
+`rustls::crypto::aws_lc_rs::default_provider().install_default()`.
+
 </details>
 
 ## Error codes
