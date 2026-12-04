@@ -3,7 +3,7 @@
 All notable changes to the npm package and the crate, which share a version.
 Wire protocol versions are tracked in [PROTOCOL.md](PROTOCOL.md).
 
-## 0.1.8 (unreleased)
+## 0.1.8 (2026-12-04)
 
 Protocol v1, unchanged. Security fixes and dependency updates.
 
