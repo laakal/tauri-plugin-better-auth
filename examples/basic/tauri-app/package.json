@@ -9,13 +9,13 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@tauri-apps/api": "2.12.4",
-    "better-auth": "1.7.20",
+    "@tauri-apps/api": "2.13.0",
+    "better-auth": "1.7.29",
     "tauri-plugin-better-auth": "workspace:*"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "2.12.4",
+    "@tauri-apps/cli": "2.13.0",
     "typescript": "7.0.2",
-    "vite": "8.3.8"
+    "vite": "8.4.1"
   }
 }

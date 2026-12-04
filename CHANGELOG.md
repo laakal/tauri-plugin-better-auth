@@ -3,7 +3,9 @@
 All notable changes to the npm package and the crate, which share a version.
 Wire protocol versions are tracked in [PROTOCOL.md](PROTOCOL.md).
 
-## Unreleased
+## 0.1.8 (unreleased)
+
+Protocol v1, unchanged. Security fixes and dependency updates.
 
 - **`openApp()` parses its target.** It used a prefix match, so a URL with
   userinfo such as `http://127.0.0.1:80@evil.example/` passed for loopback. It
@@ -24,6 +26,18 @@ Wire protocol versions are tracked in [PROTOCOL.md](PROTOCOL.md).
   `url` 2.5.9 (RUSTSEC-2026-0592). The `url` stack overflow is in
   `Url::origin()` on `blob:` URLs; the bridge refuses non-HTTP(S) URLs before
   that call, so it was not reachable.
+- Dependencies: the crate moves to `android-native-keyring-store` 2. Its storage
+  format is unchanged (AES-GCM in the same `keyring-default` store), so
+  sessions saved by earlier versions on Android are read as before.
+- Tauri 2.13 support: the lockfile, CI and the example move to Tauri 2.13,
+  whose Linux stack uses `glib` 0.22. Apps on Tauri 2.13 no longer resolve
+  `glib` 0.18 (RUSTSEC-2024-0429) or `proc-macro-error`. The crate still
+  supports Tauri 2.11+ and Rust 1.88 (Tauri 2.13 itself needs Rust 1.92).
+- Example: `tauri-plugin-deep-link` 2.6.3 compiles against current `rust-ini`,
+  so the `rust-ini = "=0.21.1"` pin is gone. Apps that copied it can drop it.
+- Tested with Better Auth 1.7.4, 1.7.29 and 1.8.0-beta.12, and Rust 1.100.
+  Development: Better Auth 1.7.29, `@tauri-apps/api` 2.13, tsdown 0.23.8,
+  Vitest 5.1.2, oxlint 1.96, oxfmt 0.81.
 
 ## 0.1.7 (2026-11-20)
 
