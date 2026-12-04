@@ -197,7 +197,7 @@ Turn it on in the server plugin:
 ```ts
 tauri({
   clientID: 'com.example.app',
-  authorizeOrigins: ['https://example.com'], // optional with the built-in page
+  authorizeOrigins: ['https://example.com'], // extra origins; [] allows only the built-in page
   handoffPage: {
     appName: 'Example', // "Continue to Example"
     scheme: 'com.example.app', // the app's deep-link scheme
@@ -675,7 +675,7 @@ the whole callback link.
 | ------------------ | ------------------------- | -------------------------------------------------------------------------------------- |
 | `clientID`         | `"tauri"`                 | Must match the app and the hand-off page                                               |
 | `codeExpiresIn`    | `300`                     | Seconds, 30–3600                                                                       |
-| `authorizeOrigins` | none                      | Origins allowed to call `/tauri/authorize`. Strongly recommended.                      |
+| `authorizeOrigins` | none                      | Origins allowed to call `/tauri/authorize`. Unset: every trusted origin (warns).       |
 | `rateLimit`        | `{ window: 60, max: 10 }` | Per IP for both endpoints, or `false`. Enforced when Better Auth's rate limiter is on. |
 | `handoffPage`      | none                      | Serves the built-in hand-off page at `GET /tauri/handoff` (see below).                 |
 
@@ -735,6 +735,12 @@ is for your own Rust HTTP calls; never send it to the webview.
 
 **Features:** `keyring` is on by default and provides the OS credential store.
 Disable it and pass your own `store()` to avoid the dependency.
+
+**TLS:** the plugin uses the rustls crypto provider your app installed as the
+process default, and `ring` when there is none (it builds without a C
+toolchain). For post-quantum key exchange, install aws-lc-rs first thing in
+`main`, before `tauri::Builder`:
+`rustls::crypto::aws_lc_rs::default_provider().install_default()`.
 
 </details>
 

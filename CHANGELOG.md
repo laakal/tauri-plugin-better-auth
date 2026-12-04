@@ -3,6 +3,28 @@
 All notable changes to the npm package and the crate, which share a version.
 Wire protocol versions are tracked in [PROTOCOL.md](PROTOCOL.md).
 
+## Unreleased
+
+- **`openApp()` parses its target.** It used a prefix match, so a URL with
+  userinfo such as `http://127.0.0.1:80@evil.example/` passed for loopback. It
+  now accepts only the app's scheme or a literal loopback host, with no
+  userinfo.
+- **Startup warning when `authorizeOrigins` is unset.** Without it, every
+  origin in `trustedOrigins` may call `/tauri/authorize`. With `handoffPage`,
+  `authorizeOrigins: []` allows only the built-in page.
+- **The cached profile file is private.** On Unix it is created with mode
+  `0600` instead of the umask default.
+- **The app's rustls provider is used when it installed one.** HTTPS calls
+  use the process default provider (for example aws-lc-rs, for post-quantum
+  key exchange) and fall back to `ring` only when the app chose none. rustls
+  0.23.48 deprecates `ring` for lacking post-quantum algorithms; the fallback
+  stays because it builds without a C toolchain, and the crate builds without
+  deprecation warnings on 0.23.48.
+- Dependencies: the lockfile moves to `cookie` 0.18.3 (RUSTSEC-2026-0594) and
+  `url` 2.5.9 (RUSTSEC-2026-0592). The `url` stack overflow is in
+  `Url::origin()` on `blob:` URLs; the bridge refuses non-HTTP(S) URLs before
+  that call, so it was not reachable.
+
 ## 0.1.7 (2026-11-20)
 
 Protocol v1, unchanged. Everything new is opt-in or backward compatible.

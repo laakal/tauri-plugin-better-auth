@@ -166,6 +166,22 @@ describe('cancelLink and openApp', () => {
     const target = { href: '' };
     vi.spyOn(window, 'location', 'get').mockReturnValue(target as Location);
     expect(() => actions().openApp('https://evil.example/')).toThrow();
+    // Userinfo before `@` must not pass for a loopback or scheme target.
+    expect(() =>
+      actions().openApp('http://127.0.0.1:80@evil.example/auth/callback'),
+    ).toThrow();
+    expect(() =>
+      actions().openApp('http://[::1]:80@evil.example/auth/callback'),
+    ).toThrow();
+    expect(() =>
+      actions().openApp(`${SCHEME}://user@auth/callback?code=x`),
+    ).toThrow();
+    expect(() => actions().openApp('http://2130706433:8080/cb')).toThrow();
+    expect(target.href).toBe('');
+    actions().openApp('http://127.0.0.1:53682/auth/callback?code=x&state=y');
+    expect(target.href).toBe(
+      'http://127.0.0.1:53682/auth/callback?code=x&state=y',
+    );
     actions().openApp(`${SCHEME}://auth/callback?code=x&state=y`);
     expect(target.href).toBe(`${SCHEME}://auth/callback?code=x&state=y`);
   });

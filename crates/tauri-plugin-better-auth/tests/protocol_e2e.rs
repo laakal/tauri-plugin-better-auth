@@ -28,13 +28,23 @@ use tauri_plugin_better_auth::{
 
 const CLIENT_ID: &str = "com.example.betterauth";
 
+/// reqwest is built with `rustls-no-provider`, so the test client needs a
+/// process default: the same `ring` provider the plugin falls back to.
+#[allow(
+    deprecated,
+    reason = "ring is the plugin's fallback provider (src/tls.rs); rustls 0.23.48 deprecates it for lacking post-quantum key exchange"
+)]
+fn install_ring() {
+    let _ = rustls::crypto::ring::default_provider().install_default();
+}
+
 #[test]
 fn protocol_round_trip_against_the_example_server() {
     let Ok(base) = std::env::var("TPBA_E2E_URL") else {
         eprintln!("skipped: set TPBA_E2E_URL to a running example server");
         return;
     };
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    install_ring();
     let http = reqwest::Client::new();
     let email = format!("e2e-{}@example.com", std::process::id());
 

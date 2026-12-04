@@ -77,12 +77,30 @@ impl ProfileStore for FileProfileStore {
             serde_json::to_vec(profile).map_err(|error| StoreError::Failed(error.to_string()))?;
         let tmp = self.path.with_extension("json.tmp");
         {
-            let mut file = fs::File::create(&tmp).map_err(failed)?;
+            let mut file = private_file(&tmp).map_err(failed)?;
             file.write_all(&json).map_err(failed)?;
             file.sync_all().map_err(failed)?;
         }
         fs::rename(&tmp, &self.path).map_err(failed)
     }
+}
+
+/// Opens `path` for writing, truncated, readable by the owner only on Unix:
+/// the profile holds the user's name and email.
+fn private_file(path: &Path) -> std::io::Result<fs::File> {
+    let mut options = fs::OpenOptions::new();
+    options.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+        options.mode(0o600);
+        let file = options.open(path)?;
+        // `mode` applies only on creation; a stale temp file keeps its own.
+        file.set_permissions(fs::Permissions::from_mode(0o600))?;
+        Ok(file)
+    }
+    #[cfg(not(unix))]
+    options.open(path)
 }
 
 /// In-memory profile store for tests.
@@ -140,6 +158,23 @@ mod tests {
             .filter(|entry| entry.path().extension().is_some_and(|ext| ext == "tmp"))
             .collect();
         assert!(leftovers.is_empty());
+        fs::remove_dir_all(dir).ok();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_profile_is_readable_by_its_owner_only() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("tpba-mode-{}", std::process::id()));
+        let store = FileProfileStore::new(&dir, "ns");
+        // A stale temp file from a crash must not keep wider permissions.
+        fs::create_dir_all(&dir).unwrap();
+        let tmp = store.path.with_extension("json.tmp");
+        fs::write(&tmp, b"").unwrap();
+        fs::set_permissions(&tmp, fs::Permissions::from_mode(0o644)).unwrap();
+        store.save(&profile(1)).unwrap();
+        let mode = fs::metadata(&store.path).unwrap().permissions().mode();
+        assert_eq!(mode & 0o777, 0o600);
         fs::remove_dir_all(dir).ok();
     }
 

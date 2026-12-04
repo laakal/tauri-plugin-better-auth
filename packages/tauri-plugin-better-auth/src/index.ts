@@ -180,6 +180,17 @@ export const tauri = (options?: TauriOptions) => {
             'bearer() from "better-auth/plugins" to your plugins.',
         );
       }
+      // /tauri/authorize returns the code in its response, so any trusted
+      // origin able to call it can mint a code for its own PKCE challenge.
+      if (opts.authorizeOrigins === undefined) {
+        ctx.logger.warn(
+          '[tauri-plugin-better-auth] authorizeOrigins is not set, so every ' +
+            'origin in trustedOrigins may call /tauri/authorize. ' +
+            (opts.handoffPage
+              ? 'Set authorizeOrigins: [] to allow only the built-in hand-off page.'
+              : 'Set authorizeOrigins to the origin of your hand-off page.'),
+        );
+      }
     },
     endpoints,
     rateLimit:
