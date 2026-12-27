@@ -521,10 +521,17 @@ impl Bridge {
         body: Option<BridgeBody>,
         token: Option<&str>,
     ) -> Result<reqwest::RequestBuilder> {
-        let mut map: HeaderMap = self.controller.http().base_headers();
+        // Checked against this request's app headers as well as the names seen
+        // at startup: the callback may add a header later.
+        let app_headers: HeaderMap = self.controller.http().base_headers();
+        let mut map = app_headers.clone();
         for (name, value) in headers {
             let lower = name.to_ascii_lowercase();
-            if is_blocked_request_header(&lower) || self.app_header_names.contains(&lower) {
+            // `accept` is only a default of `base_headers`: the page may set it.
+            if is_blocked_request_header(&lower)
+                || self.app_header_names.contains(&lower)
+                || (lower != "accept" && app_headers.contains_key(lower.as_str()))
+            {
                 continue;
             }
             let name = HeaderName::from_bytes(lower.as_bytes())

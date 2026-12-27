@@ -115,6 +115,14 @@ export const createAuthorizeEndpoint = (opts: ResolvedTauriOptions) =>
           throw APIError.from('FORBIDDEN', ERR.ORIGIN_NOT_ALLOWED);
         }
       }
+      // The admin() plugin's impersonation session is short-lived and names the
+      // admin (`impersonatedBy`). The exchange creates an ordinary session, so
+      // it would outlive the impersonation and drop that trace.
+      const browserSession: Record<string, unknown> =
+        ctx.context.session.session;
+      if (browserSession.impersonatedBy) {
+        throw APIError.from('FORBIDDEN', ERR.IMPERSONATED_SESSION);
+      }
       const { client_id, state, code_challenge, code_challenge_method } =
         ctx.body;
       if (client_id !== opts.clientID) {

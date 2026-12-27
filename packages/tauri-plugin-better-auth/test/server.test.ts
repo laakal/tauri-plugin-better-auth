@@ -1,5 +1,6 @@
 import { APIError } from '@better-auth/core/error';
 import { createAuthMiddleware } from 'better-auth/api';
+import { admin } from 'better-auth/plugins';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TAURI_ERROR_CODES as ERR } from '../src/error-codes';
@@ -129,6 +130,57 @@ describe('POST /tauri/authorize', () => {
       headers: { origin: 'https://www.example.com' },
     });
     expect(allowed.status).toBe(200);
+  });
+});
+
+describe('admin impersonation', () => {
+  it('cannot be turned into a desktop session', async () => {
+    const t = await setup({ plugins: [admin()] });
+    const target = await t.context.internalAdapter.createUser(
+      { email: 'target@example.com', name: 'Target', emailVerified: true },
+      { method: 'admin' },
+    );
+    await t.context.internalAdapter.updateUser(t.signedIn.user.id, {
+      role: 'admin',
+    });
+    const body = () => ({
+      client_id: CLIENT_ID,
+      state: newState(),
+      code_challenge: pkce().challenge,
+    });
+    // The admin's own session may authorize.
+    expect((await t.authorize(body())).status).toBe(200);
+
+    const origin = 'http://localhost:3000';
+    const impersonate = await t.call('/admin/impersonate-user', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        cookie: t.browserCookie,
+        origin,
+      },
+      body: JSON.stringify({ userId: target.id }),
+    });
+    expect(impersonate.status).toBe(200);
+    // The response deletes the admin's cookies, then sets the new ones: keep
+    // the last value of each, as a browser does.
+    const jar = new Map(
+      impersonate.headers.getSetCookie().map((cookie) => {
+        const [pair = ''] = cookie.split(';');
+        const at = pair.indexOf('=');
+        return [pair.slice(0, at), pair.slice(at + 1)] as const;
+      }),
+    );
+    const cookie = [...jar]
+      .filter(([, value]) => value)
+      .map(([name, value]) => `${name}=${value}`)
+      .join('; ');
+    const session = await t.call('/get-session', { headers: { cookie } });
+    expect(await session.json()).toMatchObject({ user: { id: target.id } });
+
+    const res = await t.authorize(body(), { cookie, headers: { origin } });
+    expect(res.status).toBe(403);
+    expect(await errorCode(res)).toBe(ERR.IMPERSONATED_SESSION.code);
   });
 });
 
