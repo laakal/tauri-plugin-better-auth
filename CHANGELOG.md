@@ -16,9 +16,10 @@ Protocol v1, one new error code. Security fixes.
   callback only returned later. Names are now checked on every request.
 - `SECURITY.md` corrects the entry on phishing for the copy-paste code: whoever
   started the sign-in can redeem the code if the user gives it to them.
-- Dependencies: tested with Better Auth 1.7.32. The lockfile moves to
-  `serde_json` 1.0.157, which has security fixes; apps get it with
-  `cargo update`. The supported ranges are unchanged.
+- Dependencies: the crate's minimum versions move to the current releases, so
+  apps get the security fixes in `serde_json` 1.0.157. Tauri 2.11+, Rust 1.88
+  and the npm peer ranges are unchanged. Tested with Better Auth 1.7.32.
+  Development: Bun 1.5.0.
 
 ## 0.1.8 (2026-12-04)
 

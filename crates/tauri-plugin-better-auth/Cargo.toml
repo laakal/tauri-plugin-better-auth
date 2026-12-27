@@ -41,63 +41,71 @@ keyring = [
 ]
 
 [dependencies]
+# Tauri stays at the oldest supported release (CI's rust-compat and msrv jobs):
+# the latest one needs a newer Rust than `rust-version`.
 tauri = { version = "2.11", default-features = false }
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-thiserror = "2"
-log = "0.4"
-url = "2"
-percent-encoding = "2"
-tokio = { version = "1", features = ["sync", "time", "net", "rt", "macros"] }
-reqwest = { version = "0.13", default-features = false, features = [
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.24"
+log = "0.4.35"
+url = "2.5.9"
+percent-encoding = "2.3.2"
+tokio = { version = "1.55.0", features = [
+  "sync",
+  "time",
+  "net",
+  "rt",
+  "macros",
+] }
+reqwest = { version = "0.13.5", default-features = false, features = [
   "rustls-no-provider",
   "json",
   "http2",
   "charset",
   "system-proxy",
 ] }
-rustls = { version = "0.23.46", default-features = false, features = [
+rustls = { version = "0.23.49", default-features = false, features = [
   "ring",
   "std",
   "tls12",
 ] }
 # Not used directly: raises the minimum version (RUSTSEC-2026-0382, certificate
-# verification accepting distrusted intermediates). `rustls` 0.23.46 above covers
-# RUSTSEC-2026-0285 and 0346-0349.
+# verification accepting distrusted intermediates; fixed in 0.103.16). `rustls`
+# above covers RUSTSEC-2026-0285 and 0346-0349 (fixed in 0.23.46).
 # rust-doctor: allow(rust_doctor::cargo::unused_dependency) -- a version floor, not imported
-rustls-webpki = { version = "0.103.16", default-features = false }
-sha2 = "0.11"
-base64 = "0.23"
-getrandom = "0.4"
-subtle = "2.6"
-hyper = { version = "1", features = ["server", "http1"] }
-hyper-util = { version = "0.1", features = ["tokio"] }
-http-body-util = "0.1"
+rustls-webpki = { version = "0.103.17", default-features = false }
+sha2 = "0.11.3"
+base64 = "0.23.1"
+getrandom = "0.4.4"
+subtle = "2.6.1"
+hyper = { version = "1.13.1", features = ["server", "http1"] }
+hyper-util = { version = "0.1.22", features = ["tokio"] }
+http-body-util = "0.1.5"
 
 # The OS certificate verifier. On Android it needs a Kotlin component in the
 # app's Gradle build, so the bundled Mozilla roots are used there instead.
 [target.'cfg(not(target_os = "android"))'.dependencies]
-rustls-platform-verifier = "0.7"
+rustls-platform-verifier = "0.7.1"
 
 [target.'cfg(target_os = "android")'.dependencies]
-webpki-roots = "1"
-android-native-keyring-store = { version = "2", optional = true }
+webpki-roots = "1.0.12"
+android-native-keyring-store = { version = "2.0.0", optional = true }
 
 # Mobile opens the sign-in page natively (ASWebAuthenticationSession, Custom
 # Tabs), and `keyring`'s `v1` API has no mobile store.
 [target.'cfg(not(any(target_os = "ios", target_os = "android")))'.dependencies]
-open = { version = "5", features = ["shellexecute-on-windows"] }
-keyring = { version = "4.2", default-features = false, features = [
+open = { version = "5.4.5", features = ["shellexecute-on-windows"] }
+keyring = { version = "4.2.0", default-features = false, features = [
   "v1",
 ], optional = true }
 
 [target.'cfg(any(target_os = "ios", target_os = "android"))'.dependencies]
-keyring-core = { version = "1", optional = true }
+keyring-core = { version = "1.1.1", optional = true }
 
 # `register_ios_plugin` only exists with the `wry` runtime, the only one on iOS.
 [target.'cfg(target_os = "ios")'.dependencies]
 tauri = { version = "2.11", default-features = false, features = ["wry"] }
-apple-native-keyring-store = { version = "1", features = [
+apple-native-keyring-store = { version = "1.0.3", features = [
   "protected",
 ], optional = true }
 
@@ -106,7 +114,7 @@ tauri-plugin = { version = "2.5", features = ["build"] }
 
 [dev-dependencies]
 tauri = { version = "2.11", default-features = false, features = ["test"] }
-tokio = { version = "1", features = [
+tokio = { version = "1.55.0", features = [
   "io-util",
   "macros",
   "net",
@@ -114,7 +122,7 @@ tokio = { version = "1", features = [
   "sync",
   "time",
 ] }
-wiremock = "0.6"
+wiremock = "0.6.5"
 
 [lints.rust]
 missing_docs = "warn"

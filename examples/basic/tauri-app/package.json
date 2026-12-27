@@ -10,12 +10,12 @@
   },
   "dependencies": {
     "@tauri-apps/api": "2.13.0",
-    "better-auth": "1.7.29",
+    "better-auth": "1.7.32",
     "tauri-plugin-better-auth": "workspace:*"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "2.13.0",
-    "typescript": "7.0.2",
-    "vite": "8.4.1"
+    "@tauri-apps/cli": "2.13.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
   }
 }
