@@ -56,6 +56,7 @@ bypassing the cookie cache, and is JSON only.
 **What the server checks:**
 
 - the `Origin` is in `authorizeOrigins`, when that is configured
+- the session is not an impersonation by the `admin()` plugin
 - `client_id`
 - the shapes of `state` and `code_challenge`
 
@@ -74,7 +75,7 @@ authorizing browser session. `code` is 32 characters of
 | Status | Codes                                                          |
 | ------ | -------------------------------------------------------------- |
 | 401    | `UNAUTHORIZED`                                                 |
-| 403    | `ORIGIN_NOT_ALLOWED`                                           |
+| 403    | `ORIGIN_NOT_ALLOWED`, `IMPERSONATED_SESSION`                   |
 | 400    | `INVALID_CLIENT_ID`, `INVALID_STATE`, `INVALID_CODE_CHALLENGE` |
 | 415    | Non-JSON body                                                  |
 

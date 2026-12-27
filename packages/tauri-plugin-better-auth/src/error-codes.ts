@@ -7,6 +7,8 @@ import { defineErrorCodes } from '@better-auth/core/utils/error-codes';
 export const TAURI_ERROR_CODES = defineErrorCodes({
   INVALID_CLIENT_ID: 'Unknown client id',
   ORIGIN_NOT_ALLOWED: 'This origin may not authorize a desktop sign-in',
+  IMPERSONATED_SESSION:
+    'An impersonated session cannot sign in to the desktop app',
   INVALID_STATE: 'Invalid state parameter',
   INVALID_CODE_CHALLENGE: 'Invalid PKCE code challenge (S256 required)',
   INVALID_CODE_VERIFIER: 'Invalid PKCE code verifier',

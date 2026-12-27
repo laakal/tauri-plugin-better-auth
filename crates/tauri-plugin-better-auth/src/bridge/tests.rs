@@ -41,11 +41,28 @@ fn build(uri: &str) -> (Arc<Bridge>, Arc<Controller>) {
     build_with(uri, &[uri], None)
 }
 
+fn device_header() -> AppHeaders {
+    Arc::new(|| {
+        let mut map = HeaderMap::new();
+        map.insert("x-device-id", HeaderValue::from_static("device-from-rust"));
+        map
+    })
+}
+
 /// Auth server at `uri`, app APIs at `api_origins`.
 fn build_with(
     uri: &str,
     api_origins: &[&str],
     stream_idle_timeout: Option<Duration>,
+) -> (Arc<Bridge>, Arc<Controller>) {
+    build_with_headers(uri, api_origins, stream_idle_timeout, device_header())
+}
+
+fn build_with_headers(
+    uri: &str,
+    api_origins: &[&str],
+    stream_idle_timeout: Option<Duration>,
+    headers: AppHeaders,
 ) -> (Arc<Bridge>, Arc<Controller>) {
     let config = RawConfig {
         base_url: Some(format!("{uri}/api/auth")),
@@ -60,11 +77,6 @@ fn build_with(
     }
     .validate()
     .unwrap();
-    let headers: AppHeaders = Arc::new(|| {
-        let mut map = HeaderMap::new();
-        map.insert("x-device-id", HeaderValue::from_static("device-from-rust"));
-        map
-    });
     let http = HttpApi::new(
         config.base_url.clone(),
         Duration::from_secs(2),
@@ -353,6 +365,52 @@ async fn api_calls_get_the_bearer_and_app_headers_but_not_the_pages_credentials(
     assert!(sent.headers.get("cookie").is_none());
     assert!(sent.headers.get("origin").is_none());
     assert!(sent.headers.get("sec-fetch-site").is_none());
+}
+
+#[tokio::test]
+async fn an_app_header_added_after_startup_cannot_be_overridden() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/api/devices"))
+        .respond_with(ResponseTemplate::new(200).set_body_string("ok"))
+        .mount(&server)
+        .await;
+    // Unknown when the bridge is built, set by the time of the request.
+    let known = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let headers: AppHeaders = {
+        let known = known.clone();
+        Arc::new(move || {
+            let mut map = HeaderMap::new();
+            if known.load(Ordering::SeqCst) {
+                map.insert("x-tenant", HeaderValue::from_static("from-rust"));
+            }
+            map
+        })
+    };
+    let uri = server.uri();
+    let (bridge, _controller) = build_with_headers(&uri, &[&uri], None, headers);
+    known.store(true, Ordering::SeqCst);
+
+    bridge
+        .fetch(
+            "main",
+            BridgeRequest {
+                id: 1,
+                url: format!("{uri}/api/devices"),
+                method: "GET".into(),
+                headers: vec![
+                    ("X-Tenant".into(), "forged".into()),
+                    ("accept".into(), "text/plain".into()),
+                ],
+                body: None,
+            },
+        )
+        .await
+        .unwrap();
+
+    let sent = &server.received_requests().await.unwrap()[0];
+    assert_eq!(sent.headers.get("x-tenant").unwrap(), "from-rust");
+    assert_eq!(sent.headers.get("accept").unwrap(), "text/plain");
 }
 
 #[tokio::test]

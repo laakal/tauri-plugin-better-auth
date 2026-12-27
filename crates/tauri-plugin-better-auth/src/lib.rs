@@ -264,7 +264,8 @@ impl<R: Runtime> Builder<R> {
     }
 
     /// Extra headers sent with the code exchange and every bridged request,
-    /// e.g. device context. Webview code cannot set or override them.
+    /// e.g. device context. Webview code cannot override them. Return every
+    /// header on every call: the plugin cannot reserve a name it has not seen.
     pub fn headers<F>(mut self, headers: F) -> Self
     where
         F: Fn(&AppHandle<R>) -> HeaderMap + Send + Sync + 'static,

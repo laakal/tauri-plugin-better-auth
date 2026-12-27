@@ -3,6 +3,23 @@
 All notable changes to the npm package and the crate, which share a version.
 Wire protocol versions are tracked in [PROTOCOL.md](PROTOCOL.md).
 
+## 0.1.9 (unreleased)
+
+Protocol v1, one new error code. Security fixes.
+
+- **Impersonated sessions cannot authorize the app.** With Better Auth's
+  `admin()` plugin, an admin impersonating a user could complete a desktop
+  sign-in and get an ordinary session: full lifetime, no `impersonatedBy`.
+  `/tauri/authorize` now answers `403 IMPERSONATED_SESSION`.
+- **App headers added after startup are protected.** The bridge read the names
+  of your `headers()` callback once, so the webview could override a header the
+  callback only returned later. Names are now checked on every request.
+- `SECURITY.md` corrects the entry on phishing for the copy-paste code: whoever
+  started the sign-in can redeem the code if the user gives it to them.
+- Dependencies: tested with Better Auth 1.7.32. The lockfile moves to
+  `serde_json` 1.0.157, which has security fixes; apps get it with
+  `cargo update`. The supported ranges are unchanged.
+
 ## 0.1.8 (2026-12-04)
 
 Protocol v1, unchanged. Security fixes and dependency updates.

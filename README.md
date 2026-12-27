@@ -775,6 +775,7 @@ the code, never on the message.
 | -------------------------- |
 | `INVALID_CLIENT_ID`        |
 | `ORIGIN_NOT_ALLOWED`       |
+| `IMPERSONATED_SESSION`     |
 | `INVALID_STATE`            |
 | `INVALID_CODE_CHALLENGE`   |
 | `INVALID_CODE_VERIFIER`    |
