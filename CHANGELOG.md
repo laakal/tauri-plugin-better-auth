@@ -3,6 +3,28 @@
 All notable changes to the npm package and the crate, which share a version.
 Wire protocol versions are tracked in [PROTOCOL.md](PROTOCOL.md).
 
+## 0.2.0-alpha.9 (unreleased, npm tag `next`)
+
+Brings the `0.1.9` changes to the Tauri 3 line. Protocol v1, one new error
+code. Security fixes.
+
+- **Impersonated sessions cannot authorize the app.** With Better Auth's
+  `admin()` plugin, an admin impersonating a user could complete a desktop
+  sign-in and get an ordinary session: full lifetime, no `impersonatedBy`.
+  `/tauri/authorize` now answers `403 IMPERSONATED_SESSION`.
+- **App headers added after startup are protected.** The bridge read the names
+  of your `headers()` callback once, so the webview could override a header the
+  callback only returned later. Names are now checked on every request.
+- `SECURITY.md` corrects the entry on phishing for the copy-paste code: whoever
+  started the sign-in can redeem the code if the user gives it to them.
+- Dependencies: the crate's minimum versions move to the current releases, so
+  apps get the security fixes in `serde_json` 1.0.157. The npm peer ranges and
+  Rust 1.95 are unchanged. Tested with Better Auth 1.7.32. Development: Bun
+  1.5.0.
+- Tauri 3 alpha.7: the lockfile and the example move to `tauri` and
+  `tauri-runtime-wry` 3.0.0-alpha.7 (CLI alpha.7). The crate still accepts
+  3.0.0-alpha.5+.
+
 ## 0.2.0-alpha.8 (2026-12-04, npm tag `next`)
 
 Brings the `0.1.8` changes to the Tauri 3 line. Protocol v1, unchanged.
