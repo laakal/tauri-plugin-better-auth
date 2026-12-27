@@ -18,7 +18,9 @@ plugin stores their session in the OS keychain and authenticates API requests.
 > | Tauri 3 (alpha) | `tauri-plugin-better-auth@next` (`0.2.x`)   | `0.2.0-alpha.4` |
 
 [Get started](#setup) · [Run the example](examples/basic/README.md) ·
-[Configuration](#configuration-reference) · [Security](SECURITY.md)
+[Configuration](#configuration-reference) · [Security](SECURITY.md) ·
+[npm](https://www.npmjs.com/package/tauri-plugin-better-auth) ·
+[crates.io](https://crates.io/crates/tauri-plugin-better-auth)
 
 | Your users get                                                                     | Your app gets                                                                 |
 | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
